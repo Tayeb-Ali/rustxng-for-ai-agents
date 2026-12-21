@@ -1,0 +1,13 @@
+# Merge the mcpServers item into ~/.continue/config.yaml
+# (keep your existing name/version/schema/models entries).
+name: Local Config
+version: 1.0.0
+schema: v1
+mcpServers:
+  - name: rustxng
+    type: stdio
+    command: "/absolute/path/to/rustxng"
+    args:
+      - mcp
+      - --profile
+      - standard

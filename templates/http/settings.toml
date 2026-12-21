@@ -1,0 +1,10 @@
+# RustXNG settings overlay enabling the Streamable HTTP MCP endpoint.
+# Run:  rustxng --bind 127.0.0.1 --port 29483 -c settings.toml
+# (see docs/HTTP-MODE.md)
+[mcp]
+http = true
+# Empty = loopback hosts only (DNS-rebinding protection).
+# Behind a reverse proxy, list your public host name(s):
+# allowed_hosts = ["search.example.org"]
+# For any non-loopback exposure, REQUIRE a shared secret:
+# auth_token = "long-random-secret"

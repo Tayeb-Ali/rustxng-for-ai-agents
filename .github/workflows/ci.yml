@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Compile installer
+        run: python -m py_compile install.py
+      - name: Validate every JSON template parses
+        run: |
+          python - <<'PY'
+          import glob, json
+          for f in sorted(glob.glob("templates/**/*.json", recursive=True)):
+              json.load(open(f, encoding="utf-8"))
+              print("OK", f)
+          PY
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Installer dry-run smoke test
+        run: |
+          # stub binary: config-wiring logic only; no live MCP probe in CI
+          mkdir -p "$RUNNER_TEMP/bin"
+          printf '#!/bin/sh\necho "RustXNG 0.0.0-stub"\n' > "$RUNNER_TEMP/bin/rustxng"
+          chmod +x "$RUNNER_TEMP/bin/rustxng"
+          export PATH="$RUNNER_TEMP/bin:$PATH"
+          S="$(mktemp -d)"
+          HOME="$S" python install.py \
+            --agents opencode,cursor,codex,claude,vscode,gemini,windsurf,zed,continue,junie \
+            --claude-json --dry-run >/dev/null && echo "dry-run OK"
+          HOME="$S" python install.py --agents opencode --claude-json >/dev/null
+          HOME="$S" python install.py --status >/dev/null && echo "status OK"
+          HOME="$S" python install.py --uninstall --agents opencode >/dev/null && echo "uninstall OK"

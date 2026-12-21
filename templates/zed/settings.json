@@ -1,0 +1,9 @@
+{
+  "context_servers": {
+    "rustxng": {
+      "command": "/absolute/path/to/rustxng",
+      "args": ["mcp", "--profile", "standard"],
+      "env": {}
+    }
+  }
+}
