@@ -29,7 +29,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - `install.ps1` for Windows; HTTP-mode templates + guide
   (`docs/HTTP-MODE.md`).
 - Demo (`demo/demo.sh`, transcript + rendered PNG), social-preview
-  image, comparison table, community-post drafts.
+  image, comparison table.
 - Unit tests (`tests/`) and GitHub Actions CI.
 
 ### Fixed

@@ -205,10 +205,8 @@ claude mcp add --scope user rustxng -- "$(which rustxng)" mcp --profile standard
 
 PRs welcome — especially new agent templates, translations, and fixes to
 the installer. See [CONTRIBUTING.md](CONTRIBUTING.md) (tests:
-`python3 -m unittest discover -s tests`) and
-[docs/community-post.md](docs/community-post.md) if you'd like to share
-this with your community. Keep templates in sync with each client's
-current docs.
+`python3 -m unittest discover -s tests`). Keep templates in sync with
+each client's current docs.
 
 ## License & credits
 
