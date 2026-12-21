@@ -1,6 +1,15 @@
 # RustXNG for AI Agents
 
-**One local search engine for every AI coding agent — OpenCode, Cursor, Codex, Claude Code, VS Code Copilot, and Cline.**
+[![CI](https://github.com/Tayeb-Ali/rustxng-for-ai-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/Tayeb-Ali/rustxng-for-ai-agents/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Agents](https://img.shields.io/badge/agents_supported-11-brightgreen)
+![RustXNG tested](https://img.shields.io/badge/RustXNG_tested-1.2.0-orange)
+
+**One local search engine for every AI coding agent — OpenCode, Cursor, Codex, Claude Code, VS Code Copilot, Cline, Gemini CLI, Windsurf, Zed, Continue, and Junie.**
+
+![Demo: real installer + live MCP search output](demo/demo.png)
+
+Full captured output: [demo/TRANSCRIPT.md](demo/TRANSCRIPT.md) (`bash demo/demo.sh` to regenerate).
 
 [RustXNG](https://github.com/RustXNG/RustXNG) is a self-hosted metasearch and
 grounding engine for AI agents (Rust, SearXNG-based). It exposes a read-only
@@ -44,9 +53,22 @@ one command.
 git clone https://github.com/Tayeb-Ali/rustxng-for-ai-agents.git
 cd rustxng-for-ai-agents
 
-python3 install.py --dry-run            # preview every change, write nothing
+python3 install.py --dry-run            # preview every change (with diffs), write nothing
 python3 install.py --verify             # install everywhere + live MCP probe
 python3 install.py --agents opencode,cursor --verify   # only some agents
+python3 install.py --only-installed --verify           # only agents detected on this machine
+python3 install.py --interactive        # guided prompts (TTY)
+python3 install.py --status             # what is configured where?
+python3 install.py --doctor             # diagnose binary + each agent CLI
+python3 install.py --uninstall          # remove cleanly (backups kept)
+python3 install.py --project .          # project-scoped configs instead of global
+```
+
+Windows (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/Tayeb-Ali/rustxng-for-ai-agents/main/install.ps1 | iex
+# or: powershell -ExecutionPolicy Bypass -File .\install.ps1 -Agents opencode,cursor -Verify
 ```
 
 The installer:
@@ -77,7 +99,15 @@ for the latest tokio runtime API and cite your sources"*.
 | Claude Code | `~/.claude.json` top-level `mcpServers.rustxng` (user scope) | `type: stdio`, `command`, `args`, `env: {}` | `~/.claude/CLAUDE.md` |
 | VS Code + Copilot | user-profile `mcp.json` → `servers.rustxng` | `type: stdio`, `command`, `args` | — (project `.vscode/mcp.json` also works) |
 | Cline | `cline_mcp_settings.json` (VS Code global storage) | `command`, `args`, `alwaysAllow` | — |
+| Gemini CLI | `~/.gemini/settings.json` → `mcpServers.rustxng` | `command`, `args` | `~/.gemini/GEMINI.md` |
+| Windsurf / Devin | `~/.config/devin/mcp_config.json` (+ classic `~/.codeium/windsurf/…` when present) | `command`, `args`, `env`, `disabled` | `~/.config/devin/AGENTS.md` |
+| Zed | `~/.config/zed/settings.json` (JSONC!) → `context_servers.rustxng` | flat `command`/`args`/`env`, no `source` on current builds | `~/.config/zed/AGENTS.md` |
+| Continue | `~/.continue/config.yaml` → `mcpServers:` list item | `name`, `type: stdio`, `command`, `args` | `.continue/rules/*.md` (project) |
+| JetBrains Junie | `~/.junie/mcp/mcp.json` → `mcpServers.rustxng` | `command`, `args`, `env` | `~/.junie/AGENTS.md` (CLI-documented) |
 | Any other MCP client | its stdio `mcpServers` block | `command: "rustxng"`, `args: ["mcp"]` | paste `templates/instructions/rustxng-global.md` into its rules/instructions |
+
+Per-agent paths, shapes, verification commands and version caveats:
+[docs/AGENTS-GUIDE.md](docs/AGENTS-GUIDE.md).
 
 Standalone templates for manual setup live in [`templates/`](templates/)
 (`opencode`, `cursor`, `codex`, `claude-code`, `vscode`, `cline`, `generic`).
@@ -119,6 +149,27 @@ claude mcp list                               # Claude Code
 (One engine timing out is normal: results carry `unresponsive_engines`;
 a partial result set is still usable.)
 
+## HTTP mode (optional)
+
+Stdio needs no daemon. If you want a shared/remote instance, enable
+RustXNG's Streamable HTTP MCP endpoint (`[mcp] http = true`, off by
+default) and point HTTP-capable clients at `http://127.0.0.1:29483/mcp`.
+Templates + verified walkthrough: [docs/HTTP-MODE.md](docs/HTTP-MODE.md).
+
+## How does this compare?
+
+| | RustXNG via this kit | Hosted search APIs (Exa/Tavily/…) | Brave/Tavily MCP presets |
+| --- | --- | --- | --- |
+| API key / account | **none** | required | required |
+| Cost per query | **0 (your machine)** | per-call billing | per-call billing |
+| Runs offline-ish (local indexes) | yes (`clean` profile) | no | no |
+| Data leaves your machine | only queries to public engines | queries + account identity | queries + account identity |
+| Coverage/quality ceiling | good (38 keyless engines) | highest (purpose-built indexes) | good |
+| Setup | 1 command per agent | key + per-client config | key + per-client config |
+
+Honest trade-off: hosted APIs win on raw index quality; this kit wins on
+privacy, cost, and zero-friction setup everywhere you already code.
+
 ## Troubleshooting
 
 | Symptom | Fix |
@@ -153,7 +204,11 @@ claude mcp add --scope user rustxng -- "$(which rustxng)" mcp --profile standard
 ## Contributing
 
 PRs welcome — especially new agent templates, translations, and fixes to
-the installer. Keep templates in sync with each client's current docs.
+the installer. See [CONTRIBUTING.md](CONTRIBUTING.md) (tests:
+`python3 -m unittest discover -s tests`) and
+[docs/community-post.md](docs/community-post.md) if you'd like to share
+this with your community. Keep templates in sync with each client's
+current docs.
 
 ## License & credits
 

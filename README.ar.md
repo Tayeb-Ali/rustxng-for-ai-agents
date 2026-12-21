@@ -1,6 +1,10 @@
 # RustXNG لكل وكلاء الذكاء الاصطناعي
 
-**محرك بحث محلي واحد يعمل مع كل وكيل برمجة — OpenCode وCursor وCodex وClaude Code وVS Code Copilot وCline.**
+**محرك بحث محلي واحد يعمل مع كل وكيل برمجة — OpenCode وCursor وCodex وClaude Code وVS Code Copilot وCline وGemini CLI وWindsurf وZed وContinue وJunie (11 وكيلًا).**
+
+![عرض حقيقي: التثبيت وبحث MCP حي](demo/demo.png)
+
+الناتج الكامل: [demo/TRANSCRIPT.md](demo/TRANSCRIPT.md)
 
 [‏RustXNG](https://github.com/RustXNG/RustXNG) محرك بحث واستخراج ويب
 مستضاف ذاتيًا (Rust، مبني على فكرة SearXNG)، يوفّر لأي وكيل MCP أدوات
@@ -36,9 +40,20 @@ rustxng --check-config --profile standard   # ابحث عن "ready":true
 git clone https://github.com/Tayeb-Ali/rustxng-for-ai-agents.git
 cd rustxng-for-ai-agents
 
-python3 install.py --dry-run             # معاينة كل تغيير دون كتابة أي شيء
+python3 install.py --dry-run             # معاينة كل تغيير (مع diff) دون كتابة أي شيء
 python3 install.py --verify              # التثبيت في كل مكان + فحص حي للبروتوكول
 python3 install.py --agents opencode,cursor --verify   # وكلاء محددون فقط
+python3 install.py --only-installed --verify           # الوكلاء الموجودون على جهازك فقط
+python3 install.py --status              # ما المُعدّ أين؟
+python3 install.py --doctor              # تشخيص الثنائي وكل وكيل
+python3 install.py --uninstall           # إزالة نظيفة (مع بقاء النسخ الاحتياطية)
+python3 install.py --project .           # إعدادات على مستوى المشروع بدل العالمي
+```
+
+ويندوز (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/Tayeb-Ali/rustxng-for-ai-agents/main/install.ps1 | iex
 ```
 
 المثبّت: يجد مسار `rustxng` ويستخدم **المسار المطلق** في الإعدادات (حتى
@@ -62,7 +77,15 @@ MCP في إعداد كل وكيل دون المساس بباقي إعدادات�
 | Claude Code | `~/.claude.json` ← `mcpServers.rustxng` (نطاق user) | `type: stdio` | `~/.claude/CLAUDE.md` |
 | VS Code + Copilot | `mcp.json` في ملف المستخدم ← `servers.rustxng` | `type: stdio` | — (وينفع بنطاق مشروع `.vscode/mcp.json`) |
 | Cline | `cline_mcp_settings.json` | `command` + `args` + `alwaysAllow` | — |
+| Gemini CLI | `~/.gemini/settings.json` ← `mcpServers.rustxng` | `command` + `args` | `~/.gemini/GEMINI.md` |
+| Windsurf / Devin | `~/.config/devin/mcp_config.json` (+ المسار الكلاسيكي عند وجوده) | `command` + `args` | `~/.config/devin/AGENTS.md` |
+| Zed | `~/.config/zed/settings.json` (JSONC) ← `context_servers.rustxng` | `command`/`args`/`env` مسطحة | `~/.config/zed/AGENTS.md` |
+| Continue | `~/.continue/config.yaml` ← قائمة `mcpServers` | `name` + `type: stdio` + `command` | `.continue/rules/*.md` |
+| JetBrains Junie | `~/.junie/mcp/mcp.json` ← `mcpServers.rustxng` | `command` + `args` + `env` | `~/.junie/AGENTS.md` |
 | أي عميل MCP آخر | كتلة `mcpServers` الخاصة به | `command: "rustxng"`, `args: ["mcp"]` | الصق `templates/instructions/rustxng-global.md` |
+
+تفاصيل كل وكيل (مسارات، صيغ، تحقق، ملاحظات إصدارات): [docs/AGENTS-GUIDE.md](docs/AGENTS-GUIDE.md).
+ويوجد أيضًا وضع HTTP اختياري (نقطة `‎/mcp`) موثّق في [docs/HTTP-MODE.md](docs/HTTP-MODE.md) — تحققنا منه حيًّا.
 
 القوالب الجاهزة للنسخ اليدوي في [`templates/`](templates/).
 
