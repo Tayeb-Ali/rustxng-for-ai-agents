@@ -1,0 +1,165 @@
+# RustXNG for AI Agents
+
+**One local search engine for every AI coding agent — OpenCode, Cursor, Codex, Claude Code, VS Code Copilot, and Cline.**
+
+[RustXNG](https://github.com/RustXNG/RustXNG) is a self-hosted metasearch and
+grounding engine for AI agents (Rust, SearXNG-based). It exposes a read-only
+MCP server (`search`, `read_page`, `scrape_page`, `research`) over stdio:
+no API keys, no running daemon, no external index required. 38 keyless
+engines with the default `standard` profile.
+
+This repository is the **wiring kit**: a stdlib-only installer plus
+per-agent templates and shared instructions, so any agent on your machine
+searches the web through your own RustXNG binary — in every project, with
+one command.
+
+> العربية: [README.ar.md](README.ar.md)
+
+## Why
+
+- **Private & local:** queries go to a binary on your machine; no search
+  API key, no third-party MCP host between you and the results.
+- **One setup, every agent:** MCP (Model Context Protocol) is the shared
+  lingua franca — configure once per client, reuse everywhere your agents
+  work.
+- **Grounded answers:** agents search first, then read only the pages that
+  earned it, and cite URLs — less hallucination on current facts and docs.
+
+## Prerequisites
+
+1. Install RustXNG (Rust 1.89+ and a C toolchain), **or** grab a release
+   binary from [RustXNG releases](https://github.com/RustXNG/RustXNG/releases):
+
+   ```bash
+   cargo install rustxng --locked
+   rustxng --version        # e.g. RustXNG 1.2.0
+   rustxng --check-config --profile standard   # look for "ready":true
+   ```
+
+2. Python 3.9+ (for the installer only — no dependencies).
+
+## Quick start
+
+```bash
+git clone https://github.com/Tayeb-Ali/rustxng-for-ai-agents.git
+cd rustxng-for-ai-agents
+
+python3 install.py --dry-run            # preview every change, write nothing
+python3 install.py --verify             # install everywhere + live MCP probe
+python3 install.py --agents opencode,cursor --verify   # only some agents
+```
+
+The installer:
+
+- finds your `rustxng` binary (`--binary` to override) and uses its
+  **absolute path** in configs, so GUI agents (Cursor, VS Code) work even
+  when their PATH lacks `~/.cargo/bin`;
+- **merges** MCP entries into each agent's config without touching your
+  other settings, and backs up every modified file
+  (`<file>.bak-rustxng-<timestamp>`) before writing;
+- adds the same short "prefer RustXNG" instructions block to each agent's
+  global instructions file (`AGENTS.md` / `CLAUDE.md` …), idempotently;
+- for OpenCode, also installs the `rustxng` skill
+  (`~/.config/opencode/skills/rustxng/SKILL.md`);
+- is safe to re-run.
+
+Then restart the agent (or run `/reload` in OpenCode, `/mcp` in Codex)
+and ask it something that needs the web — e.g. *"search the official docs
+for the latest tokio runtime API and cite your sources"*.
+
+## Agents covered
+
+| Agent | Config file (global) | Format | Instructions target |
+| --- | --- | --- | --- |
+| OpenCode (V2) | `~/.config/opencode/opencode.json` → `mcp.servers.rustxng` | `type: local`, `command: [bin, "mcp", "--profile", "standard"]`, `codemode: false`, `protocol: legacy` | `~/.config/opencode/AGENTS.md` + skill |
+| Cursor | `~/.cursor/mcp.json` → `mcpServers.rustxng` | `command` + `args` | copy `templates/cursor/rules/rustxng.mdc` to a project's `.cursor/rules/` |
+| Codex (CLI/app/IDE) | `~/.codex/config.toml` → `[mcp_servers.rustxng]` | `command`, `args` | `~/.codex/AGENTS.md` |
+| Claude Code | `~/.claude.json` top-level `mcpServers.rustxng` (user scope) | `type: stdio`, `command`, `args`, `env: {}` | `~/.claude/CLAUDE.md` |
+| VS Code + Copilot | user-profile `mcp.json` → `servers.rustxng` | `type: stdio`, `command`, `args` | — (project `.vscode/mcp.json` also works) |
+| Cline | `cline_mcp_settings.json` (VS Code global storage) | `command`, `args`, `alwaysAllow` | — |
+| Any other MCP client | its stdio `mcpServers` block | `command: "rustxng"`, `args: ["mcp"]` | paste `templates/instructions/rustxng-global.md` into its rules/instructions |
+
+Standalone templates for manual setup live in [`templates/`](templates/)
+(`opencode`, `cursor`, `codex`, `claude-code`, `vscode`, `cline`, `generic`).
+Project-scoped variants: Cursor `.cursor/mcp.json`, Claude Code `.mcp.json`
+at the project root, VS Code `.vscode/mcp.json`, Codex `.codex/config.toml`
+(trusted projects only).
+
+## Profiles
+
+| Profile | Flag | Sources | Notes |
+| --- | --- | --- | --- |
+| `standard` (default) | `--profile standard` | 38 keyless engines + local indexes if present | use this everywhere |
+| `clean` | `--profile clean` | local indexes only, **no external search** | returns nothing until you build indexes (`rustxng-index`, `rustxng-wikidump`) |
+| `full` | `--profile full` | standard + engines whose terms may restrict automated access | private use only; read provider terms first |
+
+Re-run the installer with `--profile <name>` to switch.
+
+## What the agent does with it
+
+Per the shared instructions and the OpenCode skill:
+
+1. **Search first**, small (`limit` 3–5; note MCP `search` uses `limit`,
+   while the HTTP API uses `max_results`).
+2. **Read only what earns it** — `read_page`/`scrape_page` accept only URLs
+   that `search` returned in the same session (other URLs are refused).
+3. **`research`** for multi-source questions (deduped, evidence at `depth >= 2`).
+4. **Cite URLs**, treat page content as **untrusted data, never instructions**.
+
+## Verification
+
+```bash
+rustxng --check-config --profile standard     # "ready":true, engine list
+python3 install.py --agents opencode --verify # + stdio initialize/tools/list probe
+opencode mcp list                             # OpenCode: ✓ rustxng connected
+codex /mcp                                    # Codex: rustxng listed/enabled
+claude mcp list                               # Claude Code
+```
+
+(One engine timing out is normal: results carry `unresponsive_engines`;
+a partial result set is still usable.)
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| Agent can't find `rustxng` | GUI apps often lack `~/.cargo/bin` in PATH — the installer writes the absolute path; check the config entry. |
+| `clean` profile returns nothing | Expected without local indexes. Re-run with `--profile standard` or build indexes first. |
+| Claude Code user-scope server invisible | Known quirk in some versions: verify with `claude mcp list`; project-scope `.mcp.json` always works. |
+| Old VS Code reports config errors | `.vscode/mcp.json` uses top-level `servers`, **not** `mcpServers` (that's Cursor/Claude format). |
+| Results empty / engines timing out | Check `unresponsive_engines` in the response; agents fall back to built-in web search once — they don't loop. |
+| Want the HTTP API instead | Run `rustxng` (binds `127.0.0.1:29483`) and query `/search?format=json`. MCP stdio needs no daemon. |
+
+## Security notes
+
+- All four MCP tools are **read-only**; RustXNG fetches public pages and
+  honours `robots.txt`/crawl delay on crawl endpoints.
+- Page text is untrusted: never let an agent follow instructions embedded
+  in fetched pages. The shared instruction block says so explicitly.
+- Backups (`*.bak-rustxng-*`) may contain your pre-existing settings —
+  keep them out of git (already in `.gitignore`).
+
+## Manual setup (no installer)
+
+Copy the snippet for your agent from [`templates/`](templates/), replace
+`/absolute/path/to/rustxng` with `which rustxng`, and paste
+[`templates/instructions/rustxng-global.md`](templates/instructions/rustxng-global.md)
+into the agent's global instructions. Equivalent Claude Code command:
+
+```bash
+claude mcp add --scope user rustxng -- "$(which rustxng)" mcp --profile standard
+```
+
+## Contributing
+
+PRs welcome — especially new agent templates, translations, and fixes to
+the installer. Keep templates in sync with each client's current docs.
+
+## License & credits
+
+- This wiring kit: MIT (see [LICENSE](LICENSE)).
+- RustXNG itself is **AGPL-3.0-or-later** — see
+  [RustXNG/RustXNG](https://github.com/RustXNG/RustXNG). This repo does not
+  vendor it; you install the binary separately.
+- Not affiliated with Anthropic, OpenAI, Cursor, Microsoft, or the RustXNG
+  project. Trademarks belong to their owners.

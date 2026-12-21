@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "rustxng": {
+      "command": "/absolute/path/to/rustxng",
+      "args": ["mcp", "--profile", "standard"],
+      "env": {},
+      "disabled": false,
+      "alwaysAllow": ["search", "read_page", "scrape_page", "research"]
+    }
+  }
+}

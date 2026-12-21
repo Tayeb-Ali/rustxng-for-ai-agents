@@ -1,0 +1,4 @@
+# Merge into ~/.codex/config.toml (global) or .codex/config.toml (trusted project)
+[mcp_servers.rustxng]
+command = "/absolute/path/to/rustxng"
+args = ["mcp", "--profile", "standard"]

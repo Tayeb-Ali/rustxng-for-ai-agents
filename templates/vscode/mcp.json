@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "rustxng": {
+      "type": "stdio",
+      "command": "/absolute/path/to/rustxng",
+      "args": ["mcp", "--profile", "standard"]
+    }
+  }
+}
