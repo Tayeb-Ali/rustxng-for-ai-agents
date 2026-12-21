@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.2.1] - 2026-12-21
+
+### Fixed
+- CI matrix: Python 3.9 is unavailable on current Ubuntu runners; minimum
+  supported version is now 3.10 (docs updated accordingly).
+
 ## [0.2.0] - 2026-12-21
 
 ### Added

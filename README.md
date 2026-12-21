@@ -45,7 +45,7 @@ one command.
    rustxng --check-config --profile standard   # look for "ready":true
    ```
 
-2. Python 3.9+ (for the installer only — no dependencies).
+2. Python 3.10+ (for the installer only — no dependencies).
 
 ## Quick start
 

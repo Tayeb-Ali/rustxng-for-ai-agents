@@ -32,7 +32,7 @@ rustxng --version                  # مثال: RustXNG 1.2.0
 rustxng --check-config --profile standard   # ابحث عن "ready":true
 ```
 
-يلزم Python 3.9+ للمثبّت فقط (بدون أي تبعيات).
+يلزم Python 3.10+ للمثبّت فقط (بدون أي تبعيات).
 
 ## البدء السريع
 

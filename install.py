@@ -14,7 +14,7 @@ Design rules:
     replaced, MCP entries overwritten with identical values).
   * ``--dry-run`` prints every intended change without writing anything.
 
-Stdlib only. Python 3.9+.
+Stdlib only. Python 3.10+.
 """
 from __future__ import annotations
 

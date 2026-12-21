@@ -30,7 +30,7 @@ foreach ($cmd in @(@("py", "-3"), @("python"), @("python3"))) {
   if (Get-Command $cmd[0] -ErrorAction SilentlyContinue) { $Python = $cmd; break }
 }
 if (-not $Python) {
-  throw "Python 3.9+ not found. Install it from https://www.python.org/downloads/ and re-run."
+  throw "Python 3.10+ not found. Install it from https://www.python.org/downloads/ and re-run."
 }
 
 $PyArgs = @($Installer, "--agents", $Agents, "--profile", $Profile)
